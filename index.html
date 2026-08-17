@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>TrailType</title>
+    <meta name="description" content="A typing test where a bunny hops down the trail as you type, and tumbles on mistakes.">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ff7b54">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%87%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Whole-page decorative backdrop so the theme isn't confined to one card -->
+    <div class="page-backdrop" aria-hidden="true">
+        <span class="doodle doodle-cloud d1"></span>
+        <span class="doodle doodle-cloud d2"></span>
+        <span class="doodle doodle-cloud d3"></span>
+        <span class="doodle doodle-leaf d4">🌿</span>
+        <span class="doodle doodle-leaf d5">🌼</span>
+        <span class="doodle doodle-leaf d6">🦋</span>
+        <span class="doodle doodle-leaf d7">🌸</span>
+        <span class="doodle doodle-paw d8">🐾</span>
+        <span class="doodle doodle-paw d9">🐾</span>
+    </div>
+
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- ===== Customize Run pop-up — shown first, reopenable via the header gear ===== -->
+    <div class="settings-modal-backdrop" id="settingsModalBackdrop">
+        <div class="settings-modal" id="settingsModal">
+            <div class="modal-bunny-perch">
+                <span class="modal-bunny">🐰</span>
+            </div>
+            <button class="modal-close" id="settingsCloseBtn" aria-label="Close">
+                <i class="fas fa-xmark"></i>
+            </button>
+            <h2>Customize Your Run!</h2>
+            <p class="modal-sub">Pick your trail before you hop in 🐾</p>
+
+            <div class="settings-body">
+                <div class="test-settings">
+                    <div class="setting-group">
+                        <label for="testDuration"><i class="fas fa-clock"></i> Duration</label>
+                        <select id="testDuration">
+                            <option value="30">30 sec</option>
+                            <option value="60" selected>60 sec</option>
+                            <option value="90">90 sec</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label for="textOption"><i class="fas fa-align-left"></i> Text</label>
+                        <select id="textOption">
+                            <option value="random" selected>Random Words</option>
+                            <option value="custom">Custom Text</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label for="difficulty"><i class="fas fa-mountain"></i> Trail</label>
+                        <select id="difficulty">
+                            <option value="easy">Meadow (easy)</option>
+                            <option value="normal" selected>Hills (normal)</option>
+                            <option value="hard">Cliffside (hard)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="toggle-row">
+                    <label class="toggle">
+                        <input type="checkbox" id="caseSensitive">
+                        <span class="switch"></span>
+                        <span class="toggle-label">Case Sensitive</span>
+                    </label>
+                    <label class="toggle">
+                        <input type="checkbox" id="includePunctuation">
+                        <span class="switch"></span>
+                        <span class="toggle-label">Punctuation &amp; Numbers</span>
+                    </label>
+                </div>
+
+                <div id="customTextContainer" class="custom-text-container hidden">
+                    <label for="customText">Enter your custom text:</label>
+                    <textarea id="customText" placeholder="Type or paste your text here..."></textarea>
+                    <button id="applyCustomTextBtn" class="btn secondary">Apply Custom Text</button>
+                </div>
+            </div>
+
+            <button id="startRunBtn" class="btn primary modal-start-btn">
+                <i class="fas fa-shoe-prints"></i> Let's Hop In!
+            </button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Header -->
+        <header>
+            <div class="brand">
+                <span class="icon-badge brand-badge"><i class="fas fa-paw"></i></span>
+                <h1>Trail<span>Type</span></h1>
+            </div>
+            <div class="header-actions">
+                <button id="settingsToggleBtn" class="icon-btn" title="Customize run" aria-label="Customize run">
+                    <i class="fas fa-sliders"></i>
+                </button>
+                <button id="soundToggle" class="icon-btn" title="Toggle sound" aria-label="Toggle sound">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="theme-divider" aria-hidden="true">
+            <span>🌿</span><span>🌸</span><span>🦋</span><span>🌼</span><span>🌿</span>
+        </div>
+
+        <!-- Main Test Container -->
+        <div class="container">
+
+            <!-- ===== Trail Scene — sticky so the bunny stays on screen while typing ===== -->
+            <div class="trail-card trail-hills" id="trailCard">
+                <div class="trail-sky">
+                    <div class="sun"></div>
+                    <div class="cloud cloud-1"></div>
+                    <div class="cloud cloud-2"></div>
+                </div>
+                <div class="trail-hills-back"></div>
+                <div class="bunny-stage">
+                    <svg id="bunnyRunner" class="bunny" viewBox="0 0 200 190" aria-hidden="true">
+                        <ellipse class="bunny-shadow" id="bunnyShadow" cx="100" cy="168" rx="46" ry="9"></ellipse>
+                        <g id="bunnyBody">
+                            <ellipse class="foot foot-l" cx="76" cy="158" rx="16" ry="9"></ellipse>
+                            <ellipse class="foot foot-r" cx="124" cy="158" rx="16" ry="9"></ellipse>
+                            <circle class="tail" cx="146" cy="118" r="10"></circle>
+                            <ellipse class="paw paw-l" cx="82" cy="130" rx="9" ry="8"></ellipse>
+                            <ellipse class="paw paw-r" cx="118" cy="130" rx="9" ry="8"></ellipse>
+                            <ellipse class="body" cx="100" cy="120" rx="46" ry="40"></ellipse>
+                            <ellipse class="belly" cx="100" cy="132" rx="27" ry="22"></ellipse>
+                            <g class="head-group">
+                                <path id="earLeft" class="ear ear-l" d="M78 68 C 68 20, 82 -6, 92 8 C 98 30, 92 58, 88 74 Z"></path>
+                                <path id="earRight" class="ear ear-r" d="M122 68 C 132 20, 118 -6, 108 8 C 102 30, 108 58, 112 74 Z"></path>
+                                <circle class="head" cx="100" cy="82" r="34"></circle>
+                                <circle class="cheek cheek-l" cx="76" cy="92" r="8"></circle>
+                                <circle class="cheek cheek-r" cx="124" cy="92" r="8"></circle>
+                                <circle class="eye eye-l" cx="88" cy="76" r="4.5"></circle>
+                                <circle class="eye eye-r" cx="112" cy="76" r="4.5"></circle>
+                                <path class="nose" d="M96 90 L104 90 L100 96 Z"></path>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+                <div class="trail-ground" id="trailGround"></div>
+            </div>
+
+            <!-- ===== Unified Stats Bar ===== -->
+            <div class="stats-bar">
+                <div class="hud-tile timer-tile">
+                    <span class="icon-badge timer"><i class="fas fa-hourglass-half"></i></span>
+                    <div>
+                        <div class="hud-value" id="time">60</div>
+                        <div class="hud-label">seconds</div>
+                    </div>
+                </div>
+                <div class="hud-tile wpm-tile">
+                    <span class="icon-badge wpm"><i class="fas fa-wind"></i></span>
+                    <div>
+                        <div class="hud-value" id="liveWpm">0</div>
+                        <div class="hud-label">wpm</div>
+                    </div>
+                </div>
+                <div class="hud-tile accuracy-tile">
+                    <span class="icon-badge accuracy"><i class="fas fa-bullseye"></i></span>
+                    <div>
+                        <div class="hud-value"><span id="accuracyPercent">0</span>%</div>
+                        <div class="hud-label">accuracy</div>
+                    </div>
+                </div>
+                <div class="hud-tile combo-tile" id="comboTile">
+                    <span class="icon-badge combo"><i class="fas fa-bolt"></i></span>
+                    <div>
+                        <div class="hud-value" id="comboValue">0</div>
+                        <div class="hud-label">streak</div>
+                    </div>
+                </div>
+                <div class="hud-tile distance-tile">
+                    <span class="icon-badge distance"><i class="fas fa-flag-checkered"></i></span>
+                    <div>
+                        <div class="hud-value" id="distanceValue">0<span class="unit">m</span></div>
+                        <div class="hud-label">distance</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Preview Area -->
+            <div class="test-preview-container">
+                <div id="testPreview"></div>
+            </div>
+
+            <!-- Input Form -->
+            <form id="inputForm" autocomplete="off">
+                <div class="input-wrap">
+                    <!-- Guide bunny pointing at the input to draw focus before typing starts -->
+                    <div class="start-hint" id="startHint">
+                        <span class="hint-rabbit">🐰</span>
+                        <div class="hint-bubble">Type here to start!</div>
+                        <i class="fas fa-arrow-turn-down hint-arrow"></i>
+                    </div>
+                    <input id="userInput" type="text" name="userInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Start typing to hop onto the trail…">
+                </div>
+                <div class="action-buttons">
+                    <button type="button" id="resetBtn" class="btn secondary">
+                        <i class="fas fa-rotate-left"></i> Reset
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+        <!-- Results Container -->
+        <div id="resultsContainer" class="results-container hidden">
+            <div class="results-sky">
+                <div class="sun"></div>
+                <span class="doodle doodle-leaf rd1">🌸</span>
+                <span class="doodle doodle-leaf rd2">🌼</span>
+                <span class="doodle doodle-leaf rd3">🦋</span>
+            </div>
+
+            <h2>Finish Line!</h2>
+
+            <!-- Big joyful celebration bunny -->
+            <div class="celebrate-stage">
+                <svg id="bunnyCelebrate" class="bunny bunny-big" viewBox="0 0 200 190" aria-hidden="true">
+                    <ellipse class="bunny-shadow" cx="100" cy="168" rx="46" ry="9"></ellipse>
+                    <g id="bunnyCelebrateBody">
+                        <ellipse class="foot foot-l" cx="76" cy="158" rx="16" ry="9"></ellipse>
+                        <ellipse class="foot foot-r" cx="124" cy="158" rx="16" ry="9"></ellipse>
+                        <circle class="tail" cx="146" cy="118" r="10"></circle>
+                        <ellipse class="paw paw-l cheer" cx="66" cy="98" rx="9" ry="8"></ellipse>
+                        <ellipse class="paw paw-r cheer" cx="134" cy="98" rx="9" ry="8"></ellipse>
+                        <ellipse class="body" cx="100" cy="120" rx="46" ry="40"></ellipse>
+                        <ellipse class="belly" cx="100" cy="132" rx="27" ry="22"></ellipse>
+                        <g class="head-group">
+                            <path id="earLeftCelebrate" class="ear ear-l" d="M78 68 C 68 20, 82 -6, 92 8 C 98 30, 92 58, 88 74 Z"></path>
+                            <path id="earRightCelebrate" class="ear ear-r" d="M122 68 C 132 20, 118 -6, 108 8 C 102 30, 108 58, 112 74 Z"></path>
+                            <circle class="head" cx="100" cy="82" r="34"></circle>
+                            <circle class="cheek cheek-l" cx="76" cy="92" r="8"></circle>
+                            <circle class="cheek cheek-r" cx="124" cy="92" r="8"></circle>
+                            <path class="eye-happy eye-happy-l" d="M82 76 Q88 68 94 76"></path>
+                            <path class="eye-happy eye-happy-r" d="M106 76 Q112 68 118 76"></path>
+                            <path class="nose" d="M96 90 L104 90 L100 96 Z"></path>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="rank-banner" id="rankBanner">
+                <div class="rank-medal" id="rankLetter">🥉</div>
+                <div class="rank-copy">
+                    <div class="rank-title" id="rankTitle">Nice Sprint</div>
+                </div>
+            </div>
+            <div class="results-grid">
+                <div class="result-card">
+                    <span class="icon-badge wpm result-icon"><i class="fas fa-wind"></i></span>
+                    <h3>Words Per Minute</h3>
+                    <div class="result-value" id="resultWPM">0</div>
+                </div>
+                <div class="result-card">
+                    <span class="icon-badge accuracy result-icon"><i class="fas fa-bullseye"></i></span>
+                    <h3>Accuracy</h3>
+                    <div class="result-value" id="resultAccuracy">0%</div>
+                </div>
+                <div class="result-card">
+                    <span class="icon-badge combo result-icon"><i class="fas fa-bolt"></i></span>
+                    <h3>Best Streak</h3>
+                    <div class="result-value" id="resultCombo">0</div>
+                </div>
+                <div class="result-card">
+                    <span class="icon-badge distance result-icon"><i class="fas fa-flag-checkered"></i></span>
+                    <h3>Distance</h3>
+                    <div class="result-value" id="resultScore">0m</div>
+                </div>
+                <div class="word-results-container">
+                    <div class="word-list-container">
+                        <h3><span class="icon-badge wpm"><i class="fas fa-check-circle"></i></span> Correct Words</h3>
+                        <div class="word-list" id="correctWordsList"></div>
+                    </div>
+                    <div class="word-list-container">
+                        <h3><span class="icon-badge distance"><i class="fas fa-times-circle"></i></span> Incorrect Words</h3>
+                        <div class="word-list" id="incorrectWordsList"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button id="tryAgainBtn" class="btn primary">Run It Again</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>TrailType — type fast, hop faster 🐇</p>
+        </footer>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
