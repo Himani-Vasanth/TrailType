@@ -55,5 +55,5 @@ All rights reserved. Available for viewing and educational reference only — th
 ---
 
 <p align="center">
-  Made with 🐇 by <a href="https://github.com/Himani-Vasanth">Himani Vasanth</a>
+  Made with ❤️ by <a href="https://github.com/Himani-Vasanth">Himani Vasanth</a>
 </p>
