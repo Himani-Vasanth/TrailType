@@ -1,0 +1,200 @@
+<svg width="960" height="440" viewBox="0 0 960 440" xmlns="http://www.w3.org/2000/svg" role="img">
+  <title>TrailType preview — a bunny hops down a trail as you type</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8fd3f4"/>
+      <stop offset="80%" stop-color="#ffe9c7"/>
+    </linearGradient>
+    <radialGradient id="sunGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff3c4"/>
+      <stop offset="100%" stop-color="#ffb703"/>
+    </radialGradient>
+    <linearGradient id="groundGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7bc86c"/>
+      <stop offset="50%" stop-color="#5aa952"/>
+      <stop offset="100%" stop-color="#7bc86c"/>
+    </linearGradient>
+    <pattern id="groundStripe" width="34" height="35" patternUnits="userSpaceOnUse" patternTransform="skewX(-18)">
+      <rect width="17" height="35" fill="rgba(255,255,255,0.07)"/>
+    </pattern>
+  </defs>
+
+  <style>
+    text { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; }
+
+    /* ---- trail scene ---- */
+    .sun { animation: sunPulse 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+    @keyframes sunPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+    .cloud { opacity: 0.9; }
+    .cloud-1 { animation: drift1 18s linear infinite; }
+    .cloud-2 { animation: drift2 24s linear infinite; animation-delay: -6s; }
+    @keyframes drift1 { from { transform: translateX(0); } to { transform: translateX(1000px); } }
+    @keyframes drift2 { from { transform: translateX(-200px); } to { transform: translateX(1100px); } }
+
+    /* ---- bunny ---- */
+    #bunnyBody { transform-box: fill-box; transform-origin: 50% 100%; animation: bunnyHop 0.85s ease-in-out infinite; }
+    @keyframes bunnyHop {
+      0%   { transform: translateY(0) scale(1,1); }
+      18%  { transform: translateY(4px) scale(1.08,0.88); }
+      45%  { transform: translateY(-30px) scale(0.94,1.08); }
+      75%  { transform: translateY(-5px) scale(1,1); }
+      100% { transform: translateY(0) scale(1,1); }
+    }
+    #bunnyShadow { transform-box: fill-box; transform-origin: 50% 50%; animation: shadowPulse 0.85s ease-in-out infinite; }
+    @keyframes shadowPulse { 0%,100% { transform: scale(1,1); opacity:0.35; } 45% { transform: scale(0.55,0.6); opacity:0.15; } }
+
+    #earLeft { transform-box: fill-box; transform-origin: 50% 90%; animation: earFlopL 0.85s ease-in-out infinite; }
+    #earRight { transform-box: fill-box; transform-origin: 50% 90%; animation: earFlopR 0.85s ease-in-out infinite; }
+    @keyframes earFlopL { 0% { transform: rotate(0deg); } 45% { transform: rotate(-16deg); } 100% { transform: rotate(0deg); } }
+    @keyframes earFlopR { 0% { transform: rotate(0deg); } 45% { transform: rotate(16deg); } 100% { transform: rotate(0deg); } }
+
+    .hud-val { font-weight: 700; fill: #3a3335; font-size: 22px; }
+    .hud-label { fill: #8a7f7a; font-size: 11px; letter-spacing: 0.5px; }
+  </style>
+
+  <!-- outer frame -->
+  <rect x="0" y="0" width="960" height="440" rx="28" fill="#fffaf3" stroke="#ffdcb8" stroke-width="3"/>
+
+  <!-- == header == -->
+  <g transform="translate(30,22)">
+    <!-- vector bunny-head brand mark (no emoji) -->
+    <g transform="translate(0,0)">
+      <path d="M4 8 C1 -2 6 -8 10 -3 C12 2 10 8 8 11 Z" fill="#ff7b54"/>
+      <path d="M22 8 C25 -2 20 -8 16 -3 C14 2 16 8 18 11 Z" fill="#ff7b54"/>
+      <circle cx="13" cy="14" r="11" fill="#ff7b54"/>
+    </g>
+    <text x="34" y="21" font-size="24" font-weight="700" fill="#3a3335">Trail<tspan fill="#ff7b54">Type</tspan></text>
+  </g>
+
+  <!-- header icon chips: settings + sound (vector, not emoji) -->
+  <g transform="translate(895,34)">
+    <circle r="17" fill="#fff2e0" stroke="#ffdcb8" stroke-width="2"/>
+    <g stroke="#f4633a" stroke-width="2" stroke-linecap="round" fill="none">
+      <line x1="-8" y1="-5" x2="8" y2="-5"/>
+      <line x1="-8" y1="0" x2="8" y2="0"/>
+      <line x1="-8" y1="5" x2="8" y2="5"/>
+      <circle cx="2" cy="-5" r="2.2" fill="#f4633a" stroke="none"/>
+      <circle cx="-3" cy="0" r="2.2" fill="#f4633a" stroke="none"/>
+      <circle cx="4" cy="5" r="2.2" fill="#f4633a" stroke="none"/>
+    </g>
+  </g>
+  <g transform="translate(848,34)">
+    <circle r="17" fill="#fff2e0" stroke="#ffdcb8" stroke-width="2"/>
+    <g fill="#f4633a">
+      <path d="M-7 -4 L-3 -4 L2 -8 L2 8 L-3 4 L-7 4 Z"/>
+    </g>
+    <g stroke="#f4633a" stroke-width="1.6" fill="none" stroke-linecap="round">
+      <path d="M6 -4 Q9 0 6 4"/>
+      <path d="M9 -6.5 Q13.5 0 9 6.5"/>
+    </g>
+  </g>
+
+  <!-- == trail scene == -->
+  <clipPath id="trailClip"><rect x="24" y="60" width="912" height="230" rx="22"/></clipPath>
+  <g clip-path="url(#trailClip)">
+    <rect x="24" y="60" width="912" height="230" fill="url(#sky)"/>
+    <circle class="sun" cx="860" cy="92" r="26" fill="url(#sunGrad)"/>
+
+    <g class="cloud cloud-1" fill="#fff">
+      <ellipse cx="140" cy="100" rx="30" ry="11"/><circle cx="122" cy="90" r="14"/><circle cx="156" cy="93" r="10"/>
+    </g>
+    <g class="cloud cloud-2" fill="#fff" opacity="0.85">
+      <ellipse cx="420" cy="80" rx="22" ry="9"/><circle cx="406" cy="72" r="11"/><circle cx="436" cy="75" r="8"/>
+    </g>
+
+    <!-- layered hills for depth -->
+    <ellipse cx="200" cy="345" rx="380" ry="85" fill="#8fce9c" opacity="0.7"/>
+    <ellipse cx="700" cy="340" rx="420" ry="90" fill="#a3ddb0"/>
+
+    <!-- ground -->
+    <rect x="24" y="255" width="912" height="35" fill="url(#groundGrad)"/>
+    <rect x="24" y="255" width="912" height="35" fill="url(#groundStripe)"/>
+    <rect x="24" y="255" width="912" height="4" fill="#4f8f47"/>
+
+    <!-- bunny -->
+    <g transform="translate(432, 90)">
+      <ellipse id="bunnyShadow" cx="100" cy="168" rx="46" ry="9" fill="rgba(40,30,20,0.18)"/>
+      <g id="bunnyBody">
+        <ellipse cx="76" cy="158" rx="16" ry="9" fill="#e9dfd0"/>
+        <ellipse cx="124" cy="158" rx="16" ry="9" fill="#e9dfd0"/>
+        <circle cx="146" cy="118" r="10" fill="#fff"/>
+        <ellipse cx="82" cy="130" rx="9" ry="8" fill="#f4ede3"/>
+        <ellipse cx="118" cy="130" rx="9" ry="8" fill="#f4ede3"/>
+        <ellipse cx="100" cy="120" rx="46" ry="40" fill="#f4ede3"/>
+        <ellipse cx="100" cy="132" rx="27" ry="22" fill="#fff"/>
+        <path id="earLeft" d="M78 68 C 68 20, 82 -6, 92 8 C 98 30, 92 58, 88 74 Z" fill="#f4ede3"/>
+        <path id="earRight" d="M122 68 C 132 20, 118 -6, 108 8 C 102 30, 108 58, 112 74 Z" fill="#f4ede3"/>
+        <circle cx="100" cy="82" r="34" fill="#f4ede3"/>
+        <circle cx="76" cy="92" r="8" fill="#ffd7c2" opacity="0.7"/>
+        <circle cx="124" cy="92" r="8" fill="#ffd7c2" opacity="0.7"/>
+        <circle cx="88" cy="76" r="4.5" fill="#3a2a20"/>
+        <circle cx="112" cy="76" r="4.5" fill="#3a2a20"/>
+        <path d="M96 90 L104 90 L100 96 Z" fill="#ef8ba0"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- == test preview snippet == -->
+  <rect x="24" y="304" width="912" height="46" rx="16" fill="#fffdf9" stroke="#ffdcb8" stroke-width="2"/>
+  <text x="42" y="333" font-size="17" fill="#06d6a0" font-weight="600">forest</text>
+  <text x="104" y="333" font-size="17" fill="#06d6a0" font-weight="600">river</text>
+  <!-- real highlighted "current word" box, matching the app's peach fill + accent ring, sized to actually wrap "apple" with the same padding on both sides -->
+  <rect x="157" y="315" width="61" height="24" rx="6" fill="#ffe4c9" stroke="#ffb703" stroke-width="2"/>
+  <text x="187" y="333" font-size="17" fill="#3a3335" font-weight="700" text-anchor="middle">apple</text>
+  <text x="228" y="333" font-size="17" fill="#c7bcb2">mountain</text>
+  <text x="302" y="333" font-size="17" fill="#c7bcb2">desert</text>
+  <text x="360" y="333" font-size="17" fill="#c7bcb2">compute…</text>
+
+  <!-- == stats bar (vector icons, no emoji) == -->
+  <g font-family="'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+
+    <!-- Timer: clock -->
+    <g transform="translate(88,398)">
+      <circle r="16" fill="#dcefff"/>
+      <circle r="8.5" fill="none" stroke="#2f6fe0" stroke-width="1.8"/>
+      <line x1="0" y1="0" x2="0" y2="-5.5" stroke="#2f6fe0" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="0" y1="0" x2="3.5" y2="1.5" stroke="#2f6fe0" stroke-width="1.6" stroke-linecap="round"/>
+      <text class="hud-val" y="-2" x="26" text-anchor="start">42</text>
+      <text class="hud-label" y="13" x="26" text-anchor="start">SECONDS</text>
+    </g>
+
+    <!-- WPM: wind swoosh -->
+    <g transform="translate(268,398)">
+      <circle r="16" fill="#d7f7ec"/>
+      <g stroke="#079268" stroke-width="1.8" fill="none" stroke-linecap="round">
+        <path d="M-8 -3 H4 A3 3 0 1 0 1 -8"/>
+        <path d="M-8 3 H7 A3 3 0 1 1 4 8"/>
+      </g>
+      <text class="hud-val" y="-2" x="26" text-anchor="start">68</text>
+      <text class="hud-label" y="13" x="26" text-anchor="start">WPM</text>
+    </g>
+
+    <!-- Accuracy: target -->
+    <g transform="translate(448,398)">
+      <circle r="16" fill="#ece4ff"/>
+      <circle r="9" fill="none" stroke="#6a3fd9" stroke-width="1.6"/>
+      <circle r="5" fill="none" stroke="#6a3fd9" stroke-width="1.6"/>
+      <circle r="1.6" fill="#6a3fd9"/>
+      <text class="hud-val" y="-2" x="26" text-anchor="start">97%</text>
+      <text class="hud-label" y="13" x="26" text-anchor="start">ACCURACY</text>
+    </g>
+
+    <!-- Streak: bolt -->
+    <g transform="translate(648,398)">
+      <circle r="16" fill="#fff1cf"/>
+      <path d="M1 -9 L-6 1 H-0.5 L-2 9 L7 -2 H1.5 Z" fill="#c98a00"/>
+      <text class="hud-val" y="-2" x="26" text-anchor="start">12</text>
+      <text class="hud-label" y="13" x="26" text-anchor="start">STREAK</text>
+    </g>
+
+    <!-- Distance: flag -->
+    <g transform="translate(828,398)">
+      <circle r="16" fill="#ffe1ea"/>
+      <line x1="-5" y1="-9" x2="-5" y2="9" stroke="#d43a63" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M-5 -8 H6 L2 -4.5 L6 -1 H-5 Z" fill="#d43a63"/>
+      <text class="hud-val" y="-2" x="26" text-anchor="start">812m</text>
+      <text class="hud-label" y="13" x="26" text-anchor="start">DISTANCE</text>
+    </g>
+  </g>
+</svg>
