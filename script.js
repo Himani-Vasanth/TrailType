@@ -386,8 +386,15 @@ function setupEventListeners() {
 
     const userInput = document.getElementById('userInput');
     userInput.addEventListener('input', onInputChange);
+    // Enter is handled via keydown since it reliably fires as a real
+    // keydown event on both desktop and mobile virtual keyboards.
+    // Space is NOT handled here — many mobile keyboards (autocorrect,
+    // Gboard, iOS predictive text, etc.) never dispatch a proper keydown
+    // for the space bar, so relying on it silently breaks word
+    // submission on mobile. Space is instead detected in onInputChange
+    // via the 'input' event, which fires reliably everywhere.
     userInput.addEventListener('keydown', function (e) {
-        if (e.key === ' ' || e.key === 'Enter') {
+        if (e.key === 'Enter') {
             e.preventDefault();
             if (this.value.trim() !== '') submitWord();
         }
@@ -554,6 +561,29 @@ function onInputChange() {
     if (!testInProgress && !testStarted) {
         startTest();
     }
+
+    const inputElement = document.getElementById('userInput');
+    const value = inputElement.value;
+    const spaceIndex = value.indexOf(' ');
+
+    if (spaceIndex !== -1) {
+        // Space marks the word as complete. Detected here via the
+        // 'input' event (fires on every real text change, including
+        // mobile virtual keyboards/autocorrect) rather than keydown,
+        // since many mobile keyboards never dispatch a proper keydown
+        // for the space bar.
+        const word = value.slice(0, spaceIndex);
+        inputElement.value = word;
+        if (word.trim() !== '') {
+            submitWord(); // clears the input itself once done
+        } else {
+            inputElement.value = '';
+        }
+        renderTestPreview();
+        playTone('tick');
+        return;
+    }
+
     renderTestPreview();
     playTone('tick');
 }
