@@ -23,21 +23,106 @@ const SOUND_KEY = 'trailType.soundOn';
 let soundOn = localStorage.getItem(SOUND_KEY) !== 'off';
 
 // ============ Text Data ============
+// Each difficulty level (easy / normal / hard) has its own pool of
+// 300 unique words. The word LIST is chosen by difficulty; the
+// difficultyConfig below still separately controls how often
+// punctuation/numbers get sprinkled in.
 const textData = {
-    random: [
-        "apple", "zebra", "tiger", "banana", "mango", "piano", "guitar", "ocean", "mountain",
-        "river", "forest", "desert", "computer", "keyboard", "monitor", "mouse", "speaker",
-        "camera", "phone", "tablet", "watch", "coffee", "pizza", "pasta", "salad", "burger",
-        "fries", "soda", "water", "juice", "moon", "star", "sun", "planet", "galaxy",
-        "universe", "earth", "mars", "venus", "jupiter", "saturn", "uranus", "neptune",
-        "pluto", "book", "page", "chapter", "story", "novel", "poem", "author", "writer",
-        "reader", "library", "school", "teacher", "student", "class", "lesson", "homework",
-        "test", "exam", "grade", "paper", "pen", "pencil", "marker", "crayon", "paint",
-        "canvas", "brush", "art", "music", "song", "dance", "movie", "film", "actor",
-        "director", "scene", "stage", "theater", "audience", "applause", "game", "play",
-        "win", "lose", "team", "player", "score", "goal", "field", "court", "ball", "bat",
-        "racket", "glove", "helmet", "uniform", "coach", "train", "exercise", "fitness",
-        "health", "doctor", "nurse", "patient", "hospital", "clinic", "medicine", "disease"
+    easy: [
+        "apple", "ball", "book", "cat", "dog", "door", "fish", "game", "girl", "green",
+        "hand", "happy", "hat", "home", "house", "jump", "king", "lake", "lamp", "leaf",
+        "light", "milk", "moon", "mouse", "music", "night", "paper", "park", "pen", "plant",
+        "rain", "river", "road", "rock", "room", "school", "shoe", "shop", "short", "smile",
+        "snow", "song", "star", "stone", "street", "sun", "table", "tree", "walk", "wall",
+        "water", "watch", "window", "winter", "world", "write", "yellow", "baby", "bird", "boat",
+        "bread", "chair", "clock", "cloud", "coat", "corn", "cow", "cup", "day", "desk",
+        "dream", "duck", "ear", "egg", "eye", "face", "farm", "fast", "fire", "flower",
+        "food", "foot", "friend", "fruit", "garden", "grass", "ground", "hair", "head", "heart",
+        "horse", "ice", "island", "juice", "key", "kitchen", "knee", "laugh", "line", "lion",
+        "long", "look", "love", "map", "market", "meal", "money", "morning", "mother", "mountain",
+        "name", "orange", "page", "paint", "pants", "party", "phone", "picture", "place", "play",
+        "read", "red", "rest", "right", "ring", "run", "sand", "sea", "seat", "sheep",
+        "shirt", "ship", "side", "sing", "sister", "sky", "sleep", "slow", "small", "soft",
+        "south", "spring", "square", "stand", "start", "store", "summer", "sweet", "teacher", "team",
+        "thing", "think", "time", "town", "train", "travel", "truck", "uncle", "under", "visit",
+        "voice", "warm", "week", "white", "wind", "woman", "work", "young", "animal", "answer",
+        "around", "away", "back", "bad", "bed", "begin", "big", "black", "blue", "bring",
+        "build", "buy", "call", "carry", "clean", "close", "cold", "come", "cook", "dance",
+        "dark", "deep", "drink", "drive", "early", "easy", "enjoy", "even", "every", "family",
+        "far", "feel", "find", "first", "five", "fly", "follow", "four", "free", "fresh",
+        "full", "fun", "give", "go", "good", "great", "grow", "half", "help", "high",
+        "hold", "hot", "kind", "last", "learn", "left", "let", "little", "live", "local",
+        "lost", "loud", "many", "meet", "middle", "move", "near", "new", "next", "nice",
+        "open", "outside", "over", "own", "pick", "point", "pull", "push", "quick", "quiet",
+        "ready", "real", "remember", "round", "same", "save", "second", "seven", "show", "six",
+        "sit", "sound", "stay", "stop", "strong", "sure", "take", "talk", "tell", "ten",
+        "three", "together", "top", "touch", "turn", "two", "use", "wait", "wake", "want",
+        "wash", "way", "well", "where", "whole", "why", "win", "wish", "with", "wood",
+        "word", "year", "yes", "zero", "zebra", "bike", "bus", "cake", "candy", "chalk"
+    ],
+    normal: [
+        "ability", "absence", "accept", "access", "achieve", "active", "actual", "adapt", "adjust", "advance",
+        "advice", "affect", "allow", "amount", "ancient", "appear", "approach", "argue", "arrange", "article",
+        "attempt", "attention", "average", "avoid", "balance", "benefit", "beyond", "border", "brief", "career",
+        "cause", "certain", "change", "charge", "choice", "choose", "circle", "clear", "collect", "common",
+        "compare", "complete", "condition", "connect", "consider", "contain", "continue", "control", "correct", "create",
+        "current", "custom", "damage", "danger", "decide", "define", "degree", "depend", "describe", "design",
+        "detail", "develop", "difference", "difficult", "direct", "discover", "discuss", "distance", "divide", "effect",
+        "effort", "either", "element", "enable", "energy", "enough", "entire", "equal", "event", "exact",
+        "example", "exchange", "exist", "expect", "experience", "explain", "express", "factor", "failure", "feature",
+        "figure", "final", "force", "form", "forward", "freedom", "function", "future", "general", "government",
+        "growth", "handle", "happen", "history", "human", "identify", "impact", "improve", "include", "increase",
+        "individual", "industry", "inform", "inside", "instead", "interest", "involve", "issue", "judge", "knowledge",
+        "language", "leader", "level", "limit", "likely", "manage", "matter", "measure", "memory", "method",
+        "minute", "modern", "moment", "natural", "necessary", "notice", "number", "object", "observe", "offer",
+        "office", "option", "order", "original", "pattern", "perform", "period", "personal", "piece", "plan",
+        "popular", "possible", "practice", "prefer", "prepare", "present", "prevent", "problem", "process", "produce",
+        "product", "program", "project", "proper", "protect", "provide", "purpose", "quality", "question", "quickly",
+        "reason", "receive", "recent", "record", "reduce", "region", "remain", "remove", "require", "research",
+        "resource", "response", "result", "return", "review", "role", "rule", "safe", "search", "season",
+        "select", "sense", "separate", "series", "service", "similar", "simple", "single", "skill", "social",
+        "source", "specific", "standard", "state", "status", "step", "structure", "student", "subject", "success",
+        "support", "system", "target", "teach", "technology", "term", "theory", "though", "thought", "through",
+        "today", "topic", "total", "trade", "treat", "understand", "unique", "unit", "value", "variety",
+        "version", "video", "view", "within", "wonder", "worker", "worldwide", "action", "activity", "address",
+        "agency", "annual", "apply", "area", "author", "available", "background", "behavior", "business", "category",
+        "central", "challenge", "character", "community", "company", "computer", "concept", "decision", "environment", "especially",
+        "evidence", "focus", "generation", "goal", "health", "image", "important", "material", "national", "network",
+        "opportunity", "organization", "performance", "population", "position", "potential", "private", "public", "relationship", "report",
+        "security", "solution", "strategy", "training", "usually", "website", "whether", "writing", "yesterday", "accurate",
+        "achievement", "acquire", "adequate", "advantage", "aggregate", "aligned", "analyze", "announce", "anticipate", "appreciate"
+    ],
+    hard: [
+        "abbreviation", "abstraction", "accelerate", "accommodation", "accumulation", "acknowledgment", "acquisition", "adaptation", "administration", "adolescent",
+        "aesthetic", "ambiguous", "amendment", "analytical", "anticipation", "apparatus", "appreciation", "artificial", "articulate", "aspiration",
+        "assumption", "authenticity", "autonomous", "beneficiary", "bureaucracy", "capability", "characteristic", "circumstance", "coherent", "collaboration",
+        "commencement", "comprehensive", "complication", "concentration", "conception", "concession", "consequence", "considerable", "consistency", "contemporary",
+        "contradiction", "controversial", "conventional", "coordination", "credibility", "cryptography", "decentralized", "dedication", "deficiency", "demonstration",
+        "derivative", "designation", "deteriorate", "determination", "diagnostic", "differentiation", "discrimination", "displacement", "disruption", "documentation",
+        "dominant", "eccentric", "elaborate", "electromagnetic", "eligibility", "empirical", "entrepreneur", "entrepreneurship", "equilibrium", "equivalent",
+        "essentially", "establishment", "evaluation", "exaggeration", "exceptional", "expenditure", "experimental", "exploitation", "facilitation", "feasibility",
+        "formulation", "fragmentation", "fundamental", "hierarchical", "hypothesis", "identification", "ideological", "implementation", "implication", "infrastructure",
+        "inherent", "innovation", "insufficient", "integration", "intellectual", "interaction", "interpretation", "intervention", "jurisdiction", "legislation",
+        "legitimate", "maintenance", "manipulation", "methodology", "misleading", "nevertheless", "nonetheless", "obligation", "observation", "optimization",
+        "organizational", "orientation", "paradigm", "parameter", "participation", "perspective", "phenomenon", "philosophical", "plausible", "preliminary",
+        "prescription", "predominantly", "proficiency", "proportional", "qualification", "questionnaire", "rationalization", "reconciliation", "recommendation", "representation",
+        "requirement", "resilience", "respectively", "sophisticated", "specification", "statistical", "substantial", "subsequent", "susceptibility", "sustainability",
+        "technological", "theoretical", "transformation", "transmission", "unanticipated", "unprecedented", "utilization", "vulnerability", "accessibility", "accountability",
+        "acknowledge", "administrative", "adversarial", "allocation", "alternative", "amplification", "approximation", "articulation", "authentication", "authorization",
+        "availability", "benchmarking", "classification", "coefficient", "compatibility", "complexity", "computation", "configuration", "conservation", "constraint",
+        "consultation", "correlation", "criterion", "cybersecurity", "decomposition", "deployment", "deterministic", "dissemination", "distribution", "diversification",
+        "ecological", "economically", "effectiveness", "elimination", "encapsulation", "enforcement", "enhancement", "epistemological", "extrapolation", "facilitate",
+        "heterogeneous", "incompatible", "incorporation", "independently", "inevitable", "inhibition", "institutional", "instrumentation", "interoperability", "intrinsic",
+        "investigation", "jurisdictional", "legitimacy", "linguistic", "macroeconomic", "mathematical", "mechanism", "multidimensional", "negligible", "objective",
+        "operational", "parameterization", "perception", "persistent", "polarization", "practitioner", "precedence", "probabilistic", "proliferation", "proposition",
+        "protocol", "quantitative", "reconstruction", "redundancy", "refinement", "regulatory", "relational", "reliability", "reproducibility", "semiconductor",
+        "specialization", "spectroscopy", "stabilization", "substitution", "superficial", "synchronization", "systematic", "taxonomy", "thermodynamic", "transparency",
+        "unconstitutional", "underrepresentation", "verification", "versatility", "volatile", "aggregation", "algorithmic", "anomaly", "architecture", "asynchronous",
+        "attribution", "bandwidth", "biotechnology", "calibration", "categorization", "causality", "circumstantial", "concurrency", "conglomerate", "consolidation",
+        "cryptographic", "degradation", "dependency", "derivation", "discrepancy", "discrete", "ecosystem", "exponential", "generalization", "granularity",
+        "heterogeneity", "heuristic", "hypothetical", "inconsistency", "indispensable", "inference", "inscription", "insensitivity", "interdisciplinary", "intricacy",
+        "lexicographical", "meticulous", "multilateral", "notwithstanding", "orthogonal", "permutation", "prevalence", "proprietary", "quantification", "reciprocity",
+        "semantics", "stochastic", "substantiate", "transcend", "unambiguous", "unilateral", "validation", "vicinity", "wholesale", "juxtaposition"
     ],
     custom: []
 };
@@ -362,20 +447,29 @@ function decorateWord(word, symbolChance) {
     }
 }
 
+// ============ Word list resolution ============
+// Picks the active pool of words to draw from. For "random" text mode,
+// the pool is the current difficulty's 300-word list (easy / normal /
+// hard). For "custom" mode, it's the user's pasted text.
+function getActiveWordList() {
+    const textOption = document.getElementById('textOption').value;
+    const difficulty = document.getElementById('difficulty').value;
+
+    if (textOption === 'custom') {
+        return textData.custom.length > 0 ? textData.custom : textData[difficulty];
+    }
+    return textData[difficulty];
+}
+
 // ============ Test Generation ============
 function generateTest() {
     const textOption = document.getElementById('textOption').value;
-    let wordList = textData[textOption];
-
-    if (textOption === 'custom' && (!wordList || wordList.length === 0)) {
-        wordList = textData.random;
-    }
-
     const difficulty = document.getElementById('difficulty').value;
     const includePunctuation = document.getElementById('includePunctuation').checked;
     const caseSensitive = document.getElementById('caseSensitive').checked;
     const symbolChance = difficultyConfig[difficulty].symbolChance;
     const isCustom = textOption === 'custom' && textData.custom.length > 0;
+    const wordList = getActiveWordList();
 
     testWords = [];
     typedWords = [];
@@ -520,15 +614,12 @@ function submitWord() {
 
 function extendTestWords() {
     const textOption = document.getElementById('textOption').value;
-    let wordList = textData[textOption];
-    if (textOption === 'custom' && (!wordList || wordList.length === 0)) {
-        wordList = textData.random;
-    }
     const difficulty = document.getElementById('difficulty').value;
     const includePunctuation = document.getElementById('includePunctuation').checked;
     const caseSensitive = document.getElementById('caseSensitive').checked;
     const symbolChance = difficultyConfig[difficulty].symbolChance;
     const isCustom = textOption === 'custom' && textData.custom.length > 0;
+    const wordList = getActiveWordList();
 
     for (let i = 0; i < 100; i++) {
         let word = wordList[Math.floor(Math.random() * wordList.length)];
