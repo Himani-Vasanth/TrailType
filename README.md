@@ -13,7 +13,7 @@ A playful bunny-themed typing test — customize your run, then watch your bunny
 
 <img src="assets/preview.svg" alt="TrailType preview — a bunny hopping down an animated trail as words are typed" width="100%">
 
-**[Live Demo](https://himani-vasanth.github.io/trailtype/)** · **[Features](#features)** · **[Run Locally](#run-locally)** · **[License](#license)**
+**[Live Demo](https://himani-vasanth.github.io/TrailType/)** · **[Features](#features)** · **[Run Locally](#run-locally)** · **[License](#license)**
 
 > If you find this fun or useful, a ⭐ on GitHub goes a long way!
 
